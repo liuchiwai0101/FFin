@@ -547,12 +547,15 @@ export default function OverviewPage() {
 
       {/* Product mix — hide when only one type (duplicates bank grand totals) */}
       {productEntries.length > 1 && (
-        <section className="card shadow-sm w-max max-w-full">
+        <section className="card shadow-sm">
           <div className="mb-3">
             <h2 className="text-base font-bold text-slate-900">{t("overview.productTypesTitle")}</h2>
             <p className="text-xs text-slate-500 max-w-[28rem]">{t("overview.productTypesDesc")}</p>
           </div>
-          <div className="product-mix-grid">
+          <div
+            className="product-mix-grid"
+            style={{ "--product-mix-cols": productEntries.length } as React.CSSProperties}
+          >
             {productEntries.map(([name, data]) => {
               const pct = totalPrincipal > 0 ? (data.amount / totalPrincipal) * 100 : 0;
               return (
