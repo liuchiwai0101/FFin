@@ -487,27 +487,21 @@ table.bank-header-matrix tbody tr:last-child td {
   }
 }
 
-/* Product mix cards — dense tiles that don't stretch across empty width. */
+/* Product type cards fill the section and share one even row. */
 .product-mix-grid {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.65rem;
 }
 
 .product-mix-grid > * {
-  flex: 1 1 11rem;
-  max-width: 15.5rem;
-  min-width: min(100%, 10.5rem);
+  min-width: 0;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 640px) {
   .product-mix-grid {
+    grid-template-columns: repeat(var(--product-mix-cols, 3), minmax(0, 1fr));
     gap: 0.75rem;
-  }
-
-  .product-mix-grid > * {
-    flex-basis: 12rem;
-    max-width: 16rem;
   }
 }
 
