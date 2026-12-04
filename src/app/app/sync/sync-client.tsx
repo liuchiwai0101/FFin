@@ -14,7 +14,6 @@ import {
   subscribeLoginLog,
 } from "@/lib/login-log";
 import { refreshLoginLogFromGitHub } from "@/lib/login-log-sync";
-import { downloadDepositBackup, parseDepositBackup } from "@/lib/deposit-backup";
 import { excelClearAt } from "@/lib/excel-retention";
 import { parseExcelArrayBuffer } from "@/lib/excel-parse";
 import { formatGitHubSyncError } from "@/lib/github-sync";
@@ -112,43 +111,6 @@ export default function SyncPageClient() {
         setError(err instanceof Error ? err.message : t("sync.uploadFailed"));
       }
     });
-  }
-
-  function onImportBackup(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError("");
-    setMessage("");
-    const form = event.currentTarget;
-    const formData = new FormData(form);
-    startTransition(async () => {
-      try {
-        const file = formData.get("backup");
-        if (!(file instanceof File) || file.size === 0) {
-          throw new Error(t("sync.importFailed"));
-        }
-        const imported = parseDepositBackup(await file.text());
-        const payload = {
-          ...imported,
-          syncedAt: new Date().toISOString(),
-        };
-        await replaceStore(payload);
-        setMessage(
-          t("sync.imported", {
-            active: payload.activeItems.length,
-            history: payload.historyItems.length,
-          }),
-        );
-        form.reset();
-        router.refresh();
-      } catch {
-        setError(t("sync.importFailed"));
-      }
-    });
-  }
-
-  function onExportBackup() {
-    setError("");
-    downloadDepositBackup(store);
   }
 
   return (
@@ -255,12 +217,7 @@ export default function SyncPageClient() {
       )}
 
       <div className="card p-6 shadow-sm border-teal-200">
-        <div className="flex items-center gap-2 mb-2">
-          <span className="h-6 w-6 rounded-full bg-teal-100 text-teal-800 text-xs font-black flex items-center justify-center">
-            1
-          </span>
-          <h2 className="text-base font-bold text-slate-900">{t("sync.uploadTitle")}</h2>
-        </div>
+        <h2 className="mb-2 text-base font-bold text-slate-900">{t("sync.uploadTitle")}</h2>
         <p className="text-xs text-slate-500 mb-4">{t("sync.uploadDesc")}</p>
         <form onSubmit={onUpload} className="space-y-3">
           <input
@@ -310,48 +267,6 @@ export default function SyncPageClient() {
             {t("sync.clearData")}
           </button>
         )}
-      </div>
-
-      <div className="grid gap-4 md:grid-cols-2">
-        <div className="card p-6 shadow-sm">
-          <div className="flex items-center gap-2 mb-2">
-            <span className="h-6 w-6 rounded-full bg-slate-100 text-slate-800 text-xs font-black flex items-center justify-center">
-              2
-            </span>
-            <h2 className="text-base font-bold text-slate-900">{t("sync.exportBackupTitle")}</h2>
-          </div>
-          <p className="text-xs text-slate-500 mb-4">{t("sync.exportBackupDesc")}</p>
-          <button
-            type="button"
-            className="button-secondary w-full text-xs font-bold py-2.5"
-            disabled={!ready || (activeCount === 0 && historyCount === 0)}
-            onClick={onExportBackup}
-          >
-            {t("sync.exportBackupBtn")}
-          </button>
-        </div>
-
-        <div className="card p-6 shadow-sm">
-          <div className="flex items-center gap-2 mb-2">
-            <span className="h-6 w-6 rounded-full bg-slate-100 text-slate-800 text-xs font-black flex items-center justify-center">
-              3
-            </span>
-            <h2 className="text-base font-bold text-slate-900">{t("sync.importBackupTitle")}</h2>
-          </div>
-          <p className="text-xs text-slate-500 mb-4">{t("sync.importBackupDesc")}</p>
-          <form onSubmit={onImportBackup} className="space-y-3">
-            <input
-              type="file"
-              name="backup"
-              accept=".json,application/json"
-              required
-              className="block w-full text-xs text-slate-600 file:mr-3 file:rounded-md file:border-0 file:bg-slate-700 file:px-3 file:py-2 file:text-xs file:font-bold file:text-white"
-            />
-            <button className="button w-full text-xs font-bold py-2.5" disabled={pending} type="submit">
-              {pending ? t("sync.importing") : t("sync.importBackupBtn")}
-            </button>
-          </form>
-        </div>
       </div>
 
       {!demoMode && (
